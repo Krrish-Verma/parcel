@@ -16,8 +16,8 @@ FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir /data && chown 10001:10001 /data
-COPY --from=rust /parcel /usr/local/bin/parcel
-COPY --from=web /build/dist /opt/parcel/web
+COPY --chmod=0755 --from=rust /parcel /usr/local/bin/parcel
+COPY --chown=10001:10001 --from=web /build/dist /opt/parcel/web
 USER 10001:10001
 ENV PARCEL_BIND=0.0.0.0:3000 PARCEL_DATA=/data PARCEL_FRONTEND=/opt/parcel/web
 EXPOSE 3000
