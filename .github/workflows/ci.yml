@@ -27,3 +27,14 @@ jobs:
         working-directory: frontend
       - run: npm run test:e2e
         working-directory: frontend
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose up --build --wait
+      - run: curl -fsS http://127.0.0.1:3000/api/health
+      - run: curl -fsS http://127.0.0.1:3000/ | grep -F '<title>Parcel'
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down --volumes

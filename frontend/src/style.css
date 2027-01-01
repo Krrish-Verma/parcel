@@ -22,7 +22,6 @@ button:disabled { cursor: default; opacity: .55; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font: 600 28px var(--serif); text-decoration: none; }
 .brand img { width: 34px; height: 34px; }
 .source { color: var(--ink); text-decoration: none; font-size: .88rem; border: 1px solid var(--line); border-radius: 30px; padding: 8px 13px; }
-.source span { margin-left: 4px; }
 main { flex: 1; display: grid; align-content: center; padding: clamp(42px, 8vh, 92px) 0; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .82fr); gap: clamp(35px, 7vw, 105px); align-items: start; position: relative; }
 .intro { isolation: isolate; position: relative; padding: 12px 0 20px; }

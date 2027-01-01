@@ -257,7 +257,7 @@ function Sender() {
           {phase === 'uploading' && <small>{fileSize(bytes)} confirmed</small>}
         </div>}
         {busy ? <button className="primary block" disabled={phase === 'verifying'} onClick={() => controller.current?.abort()}>Pause transfer</button>
-          : <button className="primary block" disabled={!file || working} onClick={() => void start()}>{selected ? 'Resume upload' : 'Start upload'} <span aria-hidden="true">↗</span></button>}
+          : <button className="primary block" disabled={!file || working} onClick={() => void start()}>{selected ? 'Resume upload' : 'Start upload'}</button>}
       </>}
       {error && <p className="error" role="alert">{error}</p>}
       {notice && <p className="hint" role="status">{notice}</p>}
@@ -268,7 +268,7 @@ function Sender() {
         <h3>Saved on this browser</h3>
         {sessions.filter(session => session.id !== selected?.id).map(session =>
           <button key={session.id} disabled={locked} title={session.filename} onClick={() => openSession(session)}>
-            <span>{session.filename}</span><span>{session.link === undefined ? 'Resume' : 'Manage'} ↗</span>
+            <span>{session.filename}</span><span>{session.link === undefined ? 'Resume' : 'Manage'}</span>
           </button>)}
       </div>}
     </section>
@@ -280,7 +280,7 @@ function App() {
   return <div className="shell">
     <header className="site-header">
       <a className="brand" href="/"><img src="/parcel-mark.svg" alt="" /> Parcel</a>
-      <a className="source" href="https://github.com/Krrish-Verma/parcel" rel="noreferrer">Source <span aria-hidden="true">↗</span></a>
+      <a className="source" href="https://github.com/Krrish-Verma/parcel" rel="noreferrer">Source</a>
     </header>
     <main>{match ? <Recipient token={match[1]} /> : location.pathname.startsWith('/s/')
       ? <section className="recipient panel"><h1>Link unavailable</h1><a href="/">Send a file with Parcel</a></section>
