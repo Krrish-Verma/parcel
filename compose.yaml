@@ -1,0 +1,23 @@
+services:
+  parcel:
+    build: .
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${PARCEL_HOST:-127.0.0.1}:${PARCEL_PORT:-3000}:3000"
+    volumes:
+      - parcel-data:/data
+    environment:
+      PARCEL_MAX_FILE: "${PARCEL_MAX_FILE:-17179869184}"
+      PARCEL_QUOTA: "${PARCEL_QUOTA:-68719476736}"
+      PARCEL_CONCURRENCY: "${PARCEL_CONCURRENCY:-16}"
+      PARCEL_MAX_TRANSFERS: "${PARCEL_MAX_TRANSFERS:-1024}"
+      PARCEL_CREATES_PER_MINUTE: "${PARCEL_CREATES_PER_MINUTE:-60}"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/health"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  parcel-data:

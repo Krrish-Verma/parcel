@@ -20,3 +20,13 @@ Thumbs.db
 playwright-report/
 test-results/
 
+
+/target/
+/parcel-data/
+.playwright/
+frontend/playwright-report/
+frontend/test-results/
+*.parcel-upload
+*.parcel-upload.lock
+*.parcel-part
+*.parcel-etag

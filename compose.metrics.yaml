@@ -1,0 +1,24 @@
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+  grafana:
+    image: grafana/grafana:12.3.3
+    profiles: ["dashboard"]
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: "${PARCEL_GRAFANA_PASSWORD:-parcel-local}"
+    ports:
+      - "127.0.0.1:3001:3000"
+    volumes:
+      - ./deploy/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./deploy/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./deploy/grafana/parcel.json:/var/lib/grafana/dashboards/parcel.json:ro
+      - grafana-data:/var/lib/grafana
+
+volumes:
+  grafana-data:

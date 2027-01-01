@@ -1,179 +1,96 @@
 <div align="center">
-  <img src="assets/parcel-hero.svg" alt="Parcel — resumable file sharing, without the drama" width="100%" />
-
-  <br />
-  <br />
-
-  <a href="#status"><img alt="Status: planning" src="https://img.shields.io/badge/status-planning-16392f?style=for-the-badge" /></a>
-  <a href="#planned-stack"><img alt="Rust" src="https://img.shields.io/badge/backend-Rust-de6d42?style=for-the-badge&logo=rust&logoColor=white" /></a>
-  <a href="#planned-stack"><img alt="React" src="https://img.shields.io/badge/frontend-React-5cc8ff?style=for-the-badge&logo=react&logoColor=071a17" /></a>
-  <a href="#principles"><img alt="Privacy-respecting" src="https://img.shields.io/badge/privacy-no_tracking-b9fbc0?style=for-the-badge" /></a>
-
+  <img src="assets/parcel-hero.svg" alt="Parcel — resumable file sharing" width="100%" />
   <h3>Send a large file through a link.<br />Pick up exactly where you left off.</h3>
-
-  <p>
-    A self-hosted file-transfer service designed for unreliable connections,<br />
-    browser restarts, and files too large to start over.
-  </p>
+  <p>Self-hosted file transfers for interrupted connections and files too large to start over.</p>
 </div>
 
----
+## Run Parcel
 
-## Status
-
-> [!IMPORTANT]
-> **Parcel is currently a product specification, not a working application.** This repository is the home for the planned MVP. Implementation has intentionally not started yet.
-
-## The idea
-
-Most file-sharing tools treat a broken connection as a failed upload. Parcel treats it as a pause.
-
-A sender selects one file, Parcel splits it into verified chunks, and the server checkpoints every confirmed piece. If the browser closes, the network disappears, or the server restarts, the sender can reselect the same file and continue with only the missing chunks. When the upload is complete, Parcel creates an expiring link that anyone can use—no recipient account or app required.
-
-```
-select → fingerprint → upload chunks → verify → share
-                         ↘ pause
-                           resume only what is missing ↗
-```
-
-## Planned experience
-
-### For senders
-
-- Drag in a file and choose a 1, 24, or 72-hour expiration.
-- See honest preparation, upload, verification, and ready states.
-- Pause manually or recover after a dropped connection.
-- Reload the browser, reselect the original file, and resume safely.
-- Copy, revoke, or regenerate an expiring share link.
-- Delete a transfer and immediately revoke access.
-
-### For recipients
-
-- Open a clean share page with the filename, size, and expiration.
-- Download through the browser without creating an account.
-- Use standard HTTP range requests where the browser or download manager supports them.
-
-## Interface direction
-
-Parcel should feel calm, editorial, and human—not like an infrastructure dashboard. The planned UI uses a warm cream canvas, oversized serif headlines, dark ink-green structure, restrained lavender highlights, soft rounded frames, and faint transfer trails that suggest motion without adding noise.
-
-- Lead with one clear action and generous whitespace.
-- Keep technical detail behind familiar file-transfer language.
-- Use the parcel illustration as a faded atmospheric watermark, not a loud mascot.
-- Pair expressive display typography with highly legible interface text.
-- Let progress, recovery, and error states remain visually quiet but unmistakable.
-- Preserve strong focus states, contrast, keyboard access, and mobile layouts.
-
-## Why Parcel is different
-
-| | Parcel's approach |
-|---|---|
-| **Resume** | Server-confirmed chunk checkpoints survive browser and server restarts. |
-| **Integrity** | Every chunk is SHA-256 verified before it counts toward progress. |
-| **Memory** | Uploads and downloads stream; multi-gigabyte files are never assembled in RAM. |
-| **Honesty** | The UI distinguishes local metadata from actual file access and server state. |
-| **Control** | The sender owns a separate management capability and can revoke sharing at any time. |
-| **Deployment** | One understandable Rust service, SQLite database, and persistent storage volume. |
-
-## How it will work
-
-```mermaid
-flowchart LR
-    F[Local file] --> H[Browser hash worker]
-    H --> M[Verified manifest]
-    M --> S[Upload scheduler]
-    S -->|up to 3 chunks| API[Rust / Axum API]
-    API --> C[(SQLite checkpoints)]
-    API --> D[(Chunk storage)]
-    C --> R{All chunks verified?}
-    D --> R
-    R -->|yes| L[Expiring share link]
-    R -->|no| S
-    L --> X[Streamed download]
-
-    classDef accent fill:#b9fbc0,stroke:#16392f,color:#071a17,stroke-width:2px;
-    classDef dark fill:#16392f,stroke:#16392f,color:#f7f4ed;
-    class H,S,API,R accent;
-    class L,X dark;
-```
-
-The planned protocol uses fixed 4 MiB chunks by default. A content ID is derived from an ordered manifest of chunk hashes—not from the filename—so Parcel can reject a different file even when its name and size happen to match.
-
-```text
-manifest_text = "parcel-v1\n" + file_size + "\n" + chunk_size
-                + "\n" + hashes_joined_with_newlines + "\n"
-
-content_id = SHA256(UTF8(manifest_text))
-```
-
-## Planned stack
-
-| Layer | Technology |
-|---|---|
-| Web app | React, TypeScript, Vite, Tailwind CSS |
-| Transfer engine | Rust, Axum, Tokio |
-| Persistence | SQLite via SQLx + filesystem chunk storage |
-| Browser recovery | IndexedDB + Web Workers + Web Locks |
-| Integrity | SHA-256 chunk verification and immutable manifests |
-| Testing | Cargo integration tests, Vitest, Playwright |
-| Deployment | Docker Compose with one persistent volume |
-
-## MVP boundaries
-
-Parcel's first version is intentionally focused:
-
-- One file per transfer
-- One Rust server process
-- One SQLite database and local persistent disk
-- Browser-based upload and download
-- Expiring capability links
-- No accounts for recipients
-
-Folders, collaboration, billing, OAuth, peer-to-peer transfer, desktop clients, cross-transfer deduplication, and multi-server coordination are future possibilities—not MVP promises.
-
-## Roadmap
-
-- [ ] Durable SQLite schema and storage model
-- [ ] Chunk upload, verification, and idempotent retries
-- [ ] Crash recovery and startup reconciliation
-- [ ] Streaming downloads with single-range support
-- [ ] Expiration, revocation, deletion, and cleanup leases
-- [ ] Browser hashing, IndexedDB records, and resume scheduler
-- [ ] Accessible sender and recipient interfaces
-- [ ] Native development and Docker Compose workflows
-- [ ] Recovery, browser, security, and integration test suites
-- [ ] Reproducible interruption demo and benchmarks
-
-## Principles
-
-1. **Progress means confirmed bytes.** Attempted or in-flight bytes never masquerade as durable progress.
-2. **Recovery is a product feature.** Every transition is designed around interruption and restart.
-3. **Capabilities stay separate.** Owner tokens never appear in URLs; share tokens never grant management access.
-4. **Limits are explicit.** Concurrency, quotas, expiration, and file-size limits are visible and configurable.
-5. **Claims require evidence.** No invented benchmarks, durability claims, or scale numbers.
-6. **Privacy is plainspoken.** No third-party analytics; storage is not end-to-end encrypted, and the operator can access uploaded bytes.
-
-## Intended local workflow
-
-Once the MVP exists, the repository will support both:
-
-```bash
-# Native development
-cargo run --manifest-path backend/Cargo.toml
-npm --prefix frontend run dev
-
-# Production-like local deployment
+```sh
 docker compose up --build
 ```
 
-These commands document the target developer experience; they do not work yet because implementation has not begun.
+Open [http://localhost:3000](http://localhost:3000). Choose one file and an expiration, then start the upload. If the browser closes, reopen Parcel on the same browser profile, select the saved transfer, and reselect the original file. Parcel verifies the file and uploads the missing chunks. Recipients can download through an expiring link without an account.
 
-## Contributing
+For a native build, use Rust 1.96+, Node.js 22.12+ or 24, and Python 3.10+ for the test scripts.
 
-The project is currently in the design stage. Issues that sharpen the MVP—especially around recovery, range semantics, durable filesystem/database coordination, and accessible upload UX—will be welcome once implementation begins.
+```sh
+npm --prefix frontend ci
+npm --prefix frontend run build
+cargo run --locked -- serve
+```
 
-<div align="center">
-  <br />
-  <img src="assets/parcel-mark.svg" alt="Parcel logo" width="72" />
-  <p><strong>Built for the connection you actually have.</strong></p>
-</div>
+For frontend development, keep the Rust server running and start `npm --prefix frontend run dev`. The Vite server proxies the API to Parcel.
+
+### CLI
+
+```sh
+cargo build --locked --release
+./target/release/parcel upload ./archive.tar --hours 24 --adaptive
+./target/release/parcel download 'https://parcel.example/s/TOKEN' --output ./archive-copy.tar
+```
+
+An interrupted upload can resume by rerunning the same command. The CLI stores the owner capability in a sidecar, or at the path given by `--state`. Downloads save a partial file and resume with a byte range and ETag. The CLI verifies the complete file against the manifest ID before publishing the output file.
+
+## How it works
+
+- **Durable checkpoints.** Rust, Tokio, Axum, and SQLite track verified 4 MiB chunks. A successful PUT acknowledges persisted data. Concurrent retries are idempotent.
+- **Bounded transfers.** Uploads stream through a digest into staging. Downloads stream through bounded reads and support HTTP byte ranges. Requests share configurable concurrency limits, storage quotas, and a token bucket for transfer creation.
+- **Browser recovery.** A Web Worker hashes the selected file. IndexedDB stores sender state and Web Locks coordinate transfer work across tabs where available. Upload concurrency adapts between one and three chunks.
+- **Capability links.** The sender can revoke, rotate, or delete a link. Owner tokens use the Authorization header. Recipient responses are served as attachments and excluded from shared caches.
+
+[Read the protocol and recovery model](docs/protocol.md).
+
+## Deployment
+
+The default Compose service binds to localhost and keeps state on one volume. The service exposes the following settings as environment variables or equivalent flags.
+
+| Setting | Default |
+| --- | --- |
+| `PARCEL_MAX_FILE` | 16 GiB in bytes |
+| `PARCEL_QUOTA` | 64 GiB in bytes |
+| `PARCEL_MAX_TRANSFERS` | 1,024 |
+| `PARCEL_CONCURRENCY` | 16 uploads and 16 downloads |
+| `PARCEL_CREATES_PER_MINUTE` | 60, with a burst up to that value |
+| `PARCEL_SCRUB_ON_START` | Disabled. Set to `true` to verify persisted chunk digests on startup. |
+
+### HTTPS and HTTP/3
+
+Point a DNS name at the host and allow incoming TCP 80, TCP 443, and UDP 443. The Caddy edge negotiates HTTP/1.1, HTTP/2, and QUIC/HTTP/3 and proxies to the Rust origin.
+
+```sh
+PARCEL_DOMAIN=parcel.example.com docker compose -f compose.yaml -f compose.edge.yaml up --build
+```
+
+### Cloudflare R2 or another S3-compatible store
+
+Create a private bucket. Configure an endpoint, a deployment-specific prefix, a bucket name, and credentials scoped to list, read, write and delete objects for that deployment. For R2, use `https://<ACCOUNT_ID>.r2.cloudflarestorage.com` and region `auto`. Supply `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` through your deployment secret store or local environment.
+
+```sh
+export PARCEL_S3_BUCKET=parcel
+export PARCEL_S3_ENDPOINT=https://ACCOUNT_ID.r2.cloudflarestorage.com
+export PARCEL_S3_PREFIX=parcel-prod
+docker compose -f compose.yaml -f compose.s3.yaml up --build
+```
+
+SQLite and upload staging still need the local volume. Use a fresh data directory for a change of backend, bucket, endpoint, or prefix.
+
+### Prometheus
+
+```sh
+docker compose -f compose.yaml -f compose.metrics.yaml up --build
+```
+
+Prometheus listens on localhost port 9090. Query `rate(parcel_upload_confirmed_bytes_total[5m])` and `rate(parcel_download_streamed_bytes_total[5m])` for throughput. Duplicate and rejected chunk counters help diagnose retries. Caddy keeps `/api/metrics` off the public edge. Add `--profile dashboard` before `up` for the Grafana dashboard at `http://localhost:3001`. Set `PARCEL_GRAFANA_PASSWORD` before the first launch to set the `admin` password. The fallback password for local testing is `parcel-local`.
+
+## Verify
+
+```sh
+cargo test --locked
+npm --prefix frontend test
+cargo build --locked
+npm --prefix frontend exec -- playwright install chromium
+npm --prefix frontend run test:e2e
+```
+
+The Rust tests cover concurrent duplicate PUTs, a killed process, orphan cleanup, same-length corruption during a scrub, capability rotation, range responses, and expiry. Playwright checks browser restart recovery, file verification, recipient downloads, link management, and the mobile layout. See [benchmark reproduction](docs/benchmarks.md).

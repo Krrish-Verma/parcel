@@ -1,0 +1,80 @@
+{
+  "uid": "parcel",
+  "title": "Parcel transfers",
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Transfer throughput",
+      "description": "Bytes per second confirmed on upload or streamed on download.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "parcel-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(parcel_upload_confirmed_bytes_total[5m]))",
+          "refId": "A",
+          "legendFormat": "Upload"
+        },
+        {
+          "expr": "sum(rate(parcel_download_streamed_bytes_total[5m]))",
+          "refId": "B",
+          "legendFormat": "Download"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Upload retry and rejection rate",
+      "description": "Duplicate PUTs and rejected upload bodies per second.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "parcel-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(parcel_upload_duplicate_chunks_total[5m]))",
+          "refId": "A",
+          "legendFormat": "Duplicate"
+        },
+        {
+          "expr": "sum(rate(parcel_upload_rejected_chunks_total[5m]))",
+          "refId": "B",
+          "legendFormat": "Rejected"
+        }
+      ]
+    }
+  ]
+}

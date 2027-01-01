@@ -1,0 +1,11 @@
+{
+	servers {
+		protocols h1 h2 h3
+	}
+}
+
+{$PARCEL_DOMAIN} {
+	@metrics path /api/metrics /api/metrics/
+	respond @metrics 404
+	reverse_proxy parcel:3000
+}

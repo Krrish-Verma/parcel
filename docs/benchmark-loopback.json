@@ -1,0 +1,59 @@
+{
+  "kernel": "6.18.64",
+  "machine": "x86_64",
+  "cpu_threads_visible": 3,
+  "profile": "loopback",
+  "file_mib": 64,
+  "parallel_limit": 3,
+  "trials": [
+    {
+      "trial": 1,
+      "strategy": "fixed",
+      "seconds": 0.242,
+      "mib_per_second": 264.75,
+      "peak_rss_mib": 15.8
+    },
+    {
+      "trial": 1,
+      "strategy": "adaptive",
+      "seconds": 0.259,
+      "mib_per_second": 247.25,
+      "peak_rss_mib": 15.98
+    },
+    {
+      "trial": 2,
+      "strategy": "adaptive",
+      "seconds": 0.276,
+      "mib_per_second": 231.85,
+      "peak_rss_mib": 17.18
+    },
+    {
+      "trial": 2,
+      "strategy": "fixed",
+      "seconds": 0.236,
+      "mib_per_second": 271.17,
+      "peak_rss_mib": 16.07
+    },
+    {
+      "trial": 3,
+      "strategy": "fixed",
+      "seconds": 0.212,
+      "mib_per_second": 301.78,
+      "peak_rss_mib": 15.4
+    },
+    {
+      "trial": 3,
+      "strategy": "adaptive",
+      "seconds": 0.214,
+      "mib_per_second": 298.66,
+      "peak_rss_mib": 15.35
+    }
+  ],
+  "crash": {
+    "confirmed_bytes_recovered": 4194304,
+    "new_bytes_confirmed_after_restart": 62914560,
+    "retransmitted_confirmed_chunks": 0,
+    "download_matches_source": true,
+    "restart_resume_and_verify_seconds": 0.885
+  }
+}
